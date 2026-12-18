@@ -94,6 +94,21 @@ def test_user_register_login_and_multiple_parents(client: TestClient) -> None:
     parent1_profile = client.get(f"/api/v1/users/{parent1['id']}").json()
     assert [c["id"] for c in parent1_profile["children"]] == [child["id"]]
 
+    # Update profile, diseases, and sports via PUT/PATCH
+    patch_resp = client.patch(
+        f"/api/v1/users/{child['id']}",
+        json={
+            "name": "MartaUpdated",
+            "diseases": ["Asma", "Al·lèrgies respiratòries"],
+            "sports": ["Córrer", "Pàdel"],
+        },
+    )
+    assert patch_resp.status_code == 200
+    updated_data = patch_resp.json()
+    assert updated_data["name"] == "MartaUpdated"
+    assert updated_data["diseases"] == ["Asma", "Al·lèrgies respiratòries"]
+    assert updated_data["sports"] == ["Córrer", "Pàdel"]
+
 
 def test_telemetry_states_green_amber_blue_and_sports_context(client: TestClient) -> None:
     athlete = _register_user(

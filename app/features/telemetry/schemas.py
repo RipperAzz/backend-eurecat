@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.features.alerts.schemas import NotificationResponse
 from app.features.telemetry.models import ActivityLevel
 
 
@@ -72,3 +73,4 @@ class LatestTelemetryResponse(BaseModel):
     current_status: str
     reading: TelemetryReadingResponse | None = None
     unread_alerts_count: int = 0
+    active_alert: NotificationResponse | None = None

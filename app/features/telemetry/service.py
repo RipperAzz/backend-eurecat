@@ -9,6 +9,7 @@ from app.core.config import utc_now
 from app.features.alerts.engine import evaluate_reading
 from app.features.alerts.models import AlertStatus, Notification
 from app.features.alerts.notifier import dispatch_alert
+from app.features.alerts.schemas import NotificationResponse
 from app.features.telemetry.models import SensorReading
 from app.features.telemetry.schemas import (
     LatestTelemetryResponse,
@@ -89,12 +90,22 @@ def get_latest_telemetry(db: Session, user_id: int) -> LatestTelemetryResponse:
             Notification.is_read.is_(False),
         )
     ) or 0
+    active_alert = db.scalar(
+        select(Notification)
+        .where(
+            Notification.user_id == user_id,
+            Notification.is_read.is_(False),
+        )
+        .order_by(Notification.created_at.desc(), Notification.id.desc())
+        .limit(1)
+    )
 
     return LatestTelemetryResponse(
         user_id=user_id,
         current_status=latest.status if latest else AlertStatus.green.value,
         reading=TelemetryReadingResponse.model_validate(latest) if latest else None,
         unread_alerts_count=int(unread_count),
+        active_alert=NotificationResponse.model_validate(active_alert) if active_alert else None,
     )
 
 

@@ -12,6 +12,7 @@ from app.features.users.schemas import (
     UserRegisterRequest,
     UserRelationResponse,
     UserSummary,
+    UserUpdateRequest,
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -48,3 +49,14 @@ def link_child(
 ) -> UserRelationResponse:
     """Link user_id (parent/tutor) to child_id (supervised wearer)."""
     return service.link_parent_child(db, parent_id=user_id, child_id=child_id)
+
+
+@router.put("/{user_id}", response_model=UserProfileResponse)
+@router.patch("/{user_id}", response_model=UserProfileResponse)
+def update_profile(
+    user_id: int,
+    payload: UserUpdateRequest,
+    db: Session = Depends(get_db),
+) -> UserProfileResponse:
+    """Update personal details, medical conditions (malalties), or sports."""
+    return service.update_user(db, user_id=user_id, payload=payload)

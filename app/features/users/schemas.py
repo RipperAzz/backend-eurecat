@@ -103,3 +103,54 @@ class UserRelationResponse(BaseModel):
     child_id: int
     created_at: datetime
     message: str
+
+
+class UserUpdateRequest(BaseModel):
+    """Partial or full profile update payload (personal details, diseases, sports)."""
+
+    name: str | None = Field(default=None, max_length=150)
+    email: str | None = Field(default=None, min_length=5, max_length=255)
+    dni: str | None = Field(default=None, max_length=32)
+    birth_date: date | None = None
+    diseases: list[str] | None = None
+    sports: list[str] | None = None
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().lower()
+        if "@" not in cleaned or "." not in cleaned.split("@", 1)[-1]:
+            raise ValueError("Invalid email format")
+        return cleaned
+
+    @field_validator("birth_date")
+    @classmethod
+    def validate_birth_date(cls, value: date | None) -> date | None:
+        if value is not None and value > date.today():
+            raise ValueError("birth_date cannot be in the future")
+        return value
+
+    @field_validator("dni")
+    @classmethod
+    def normalize_dni(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().upper()
+        return cleaned or None
+
+    @field_validator("diseases", "sports")
+    @classmethod
+    def normalize_tag_list(cls, items: list[str] | None) -> list[str] | None:
+        if items is None:
+            return None
+        seen: set[str] = set()
+        result: list[str] = []
+        for item in items:
+            cleaned = item.strip()
+            key = cleaned.lower()
+            if cleaned and key not in seen:
+                seen.add(key)
+                result.append(cleaned)
+        return result

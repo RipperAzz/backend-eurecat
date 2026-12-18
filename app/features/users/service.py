@@ -17,6 +17,7 @@ from app.features.users.schemas import (
     UserRegisterRequest,
     UserRelationResponse,
     UserSummary,
+    UserUpdateRequest,
 )
 
 
@@ -129,3 +130,54 @@ def link_parent_child(db: Session, parent_id: int, child_id: int) -> UserRelatio
         created_at=relation.created_at,
         message="Parent-child supervision link created",
     )
+
+
+def update_user(
+    db: Session, user_id: int, payload: UserUpdateRequest
+) -> UserProfileResponse:
+    """Update a user's personal profile, diseases, or sports lists."""
+    user = get_user_or_404(db, user_id)
+    updates = payload.model_dump(exclude_unset=True)
+
+    if "email" in updates and updates["email"] is not None:
+        new_email = updates["email"]
+        existing = db.scalar(
+            select(User).where(User.email == new_email, User.id != user_id)
+        )
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email already registered",
+            )
+        user.email = new_email
+
+    if "dni" in updates:
+        new_dni = updates["dni"]
+        if new_dni is not None:
+            existing = db.scalar(
+                select(User).where(User.dni == new_dni, User.id != user_id)
+            )
+            if existing is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="DNI already registered",
+                )
+        user.dni = new_dni
+
+    if "name" in updates and updates["name"] is not None:
+        cleaned_name = updates["name"].strip()
+        if cleaned_name:
+            user.name = cleaned_name
+
+    if "birth_date" in updates and updates["birth_date"] is not None:
+        user.birth_date = updates["birth_date"]
+
+    if "diseases" in updates and updates["diseases"] is not None:
+        user.diseases = updates["diseases"]
+
+    if "sports" in updates and updates["sports"] is not None:
+        user.sports = updates["sports"]
+
+    db.commit()
+    db.refresh(user)
+    return get_user_profile(db, user_id)
