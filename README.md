@@ -2,7 +2,7 @@
 
 Prototip funcional **FastAPI + SQLAlchemy 2.0 + SQLite + WebSockets** disenyat per conectarse amb l'app Flutter.
 
-## Arranque rápido
+## Arranque rápid
 
 ```bash
 uv venv .venv
@@ -22,7 +22,7 @@ Documentació interactiva disponible en:
 - `SECRET_KEY` (clau HMAC per tokens de prototip)
 - `CORS_ORIGINS` (per defecte`*`)
 
-## Endpoints principales
+## Endpoints principals
 
 - **Usuarios (`/api/v1/users`)**: `POST /register`, `POST /login`, `GET /{user_id}`, `POST /{user_id}/children/{child_id}`
 - **Telemetría (`/api/v1/telemetry`)**: `POST /readings`, `GET /{user_id}/latest`, `GET /{user_id}/history?hours=24`
